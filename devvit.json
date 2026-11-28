@@ -1,0 +1,72 @@
+{
+  "$schema": "https://developers.reddit.com/schema/config-file.v1.json",
+  "name": "algeria213-bot",
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "inline": true,
+        "entry": "splash.html"
+      },
+      "game": {
+        "entry": "game.html"
+      }
+    }
+  },
+  "media": {
+    "dir": "public"
+  },
+  "server": {
+    "dir": "dist/server",
+    "entry": "index.cjs"
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "Create Algeria_213 News Wire Post",
+        "description": "Post the interactive national news wire for r/Algeria_213",
+        "location": "subreddit",
+        "forUserType": "moderator",
+        "endpoint": "/internal/menu/post-create"
+      }
+    ]
+  },
+  "permissions": {
+    "reddit": {
+      "enable": true
+    },
+    "http": {
+      "enable": true,
+      "domains": [
+        "www.aps.dz",
+        "allafrica.com",
+        "www.elkhabar.com",
+        "www.echoroukonline.com",
+        "www.tsa-algerie.com",
+        "www.lesoirdalgerie.com"
+      ]
+    }
+  },
+  "scheduler": {
+    "tasks": {
+      "sync-news-feeds": {
+        "endpoint": "/internal/scheduler/sync-news",
+        "cron": "*/30 * * * *"
+      },
+      "daily-news-digest": {
+        "endpoint": "/internal/scheduler/daily-digest",
+        "cron": "0 19 * * *"
+      }
+    }
+  },
+  "triggers": {
+    "onAppInstall": "/internal/triggers/on-app-install"
+  },
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build"
+  },
+  "dev": {
+    "subreddit": "algeria213_bot_dev"
+  }
+}
