@@ -61,7 +61,9 @@ describe('digest formatting', () => {
     );
     expect(digest.articleCount).toBe(3);
     expect(digest.body).toContain('## Top Stories (English)');
-    expect(digest.body).toContain('## Arabic & French Wire Highlights');
+    expect(digest.body).toContain(
+      '## Arabic, French & Tamazight Wire Highlights'
+    );
     expect(digest.body).not.toMatch(/[\u2013\u2014]/);
     expect(digest.title).not.toMatch(/[\u2013\u2014]/);
   });

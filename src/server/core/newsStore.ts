@@ -11,7 +11,7 @@ import {
   type NewsSourceId,
   type SourceSyncStatus,
 } from '../../shared/news';
-import { parseApsEnglishHtml, parseRssFeed } from './parsers';
+import { parseApsHtml, parseRssFeed } from './parsers';
 
 const KEYS = {
   config: 'algeria213:config',
@@ -195,7 +195,7 @@ const fetchSourceArticles = async (
 
   const body = await response.text();
   if (source.format === 'aps-html') {
-    return parseApsEnglishHtml(body, source, nowIso);
+    return parseApsHtml(body, source, nowIso);
   }
   return parseRssFeed(body, source, nowIso);
 };

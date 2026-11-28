@@ -19,6 +19,14 @@ describe('parseFlexibleDate', () => {
     );
     expect(iso.startsWith('2026-11-25')).toBe(true);
   });
+
+  it('parses APS Tamazight date format', () => {
+    const iso = parseFlexibleDate(
+      'Akras 25 Wamber 2026',
+      '2026-01-01T00:00:00Z'
+    );
+    expect(iso.startsWith('2026-11-25')).toBe(true);
+  });
 });
 
 describe('parseRssFeed', () => {
@@ -92,6 +100,30 @@ describe('parseApsEnglishHtml', () => {
       'Government meeting reviews transport and forest restoration'
     );
     expect(items[0]?.isOfficialWire).toBe(true);
+    expect(items[0]?.publishedAt.startsWith('2026-11-25')).toBe(true);
+  });
+
+  it('extracts article links, titles, and dates from APS Tamazight HTML', () => {
+    const apsTz = NEWS_SOURCES.find((s) => s.id === 'aps-tz')!;
+    const html = `
+      <a href="/tamazight-tal/algerie/actualite-nationale/mww9u310-asekyed-n-yineskinen">
+        <div>
+          <img alt="Caption" />
+          <p class="font-bold">Asekyed n yineskinen yerzan amesni d ulsezgi</p>
+          <p class="text-xs">Akras 25 Wamber 2026</p>
+        </div>
+      </a>
+    `;
+
+    const items = parseApsEnglishHtml(html, apsTz);
+    expect(items).toHaveLength(1);
+    expect(items[0]?.language).toBe('tz');
+    expect(items[0]?.url).toBe(
+      'https://www.aps.dz/tamazight-tal/algerie/actualite-nationale/mww9u310-asekyed-n-yineskinen'
+    );
+    expect(items[0]?.title).toBe(
+      'Asekyed n yineskinen yerzan amesni d ulsezgi'
+    );
     expect(items[0]?.publishedAt.startsWith('2026-11-25')).toBe(true);
   });
 });

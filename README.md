@@ -1,11 +1,11 @@
 # Algeria213-Bot (r/Algeria_213 National News Wire)
 
-Interactive Devvit Web news aggregator and optional daily roundup bot for `r/Algeria_213`, featuring verified local Algerian news wires in English (primary), Arabic, and French.
+Interactive Devvit Web news aggregator and optional daily roundup bot for `r/Algeria_213`, featuring verified local Algerian news wires in English (primary), Arabic, French, and Tamazight.
 
 ## Features
 
 - Inline subreddit feed view (`splash.html`) displaying top English headlines and live sync status.
-- Expanded news wire (`game.html`) with language tabs (`English`, `Arabic` RTL, `French`, `All`), topic filters, and search.
+- Expanded news wire (`game.html`) with language tabs (`English`, `Arabic` RTL, `French`, `Tamazight`, `All`), topic filters, and search.
 - Moderator control panel to toggle individual outlets, manage blocked keywords, trigger manual syncs, and configure or publish daily news roundups.
 - Scheduled background sync every 30 minutes and optional daily auto-digest post at 19:00 UTC (20:00 Algeria time).
 
@@ -13,7 +13,7 @@ Interactive Devvit Web news aggregator and optional daily roundup bot for `r/Alg
 
 This app only performs read-only `GET` requests to fetch public news headlines and RSS/XML feeds from established Algerian and regional news wires:
 
-- `www.aps.dz`: Fetches public national news headlines from Algeria Press Service (`https://www.aps.dz/en`), Algeria's official news agency, in English.
+- `www.aps.dz`: Fetches public national news headlines from Algeria Press Service (`https://www.aps.dz/en` in English and `https://www.aps.dz/tamazight-tal` in Tamazight), Algeria's official news agency.
 - `allafrica.com`: Fetches the public Algeria English news RSS feed (`https://allafrica.com/tools/headlines/rdf/algeria/headlines.rdf`), filtered to Algeria-related reporting.
 - `www.elkhabar.com`: Fetches the public Arabic RSS feed (`https://www.elkhabar.com/feed/`) from El Khabar, a national Algerian daily newspaper.
 - `www.echoroukonline.com`: Fetches the public Arabic RSS feed (`https://www.echoroukonline.com/feed/`) from Echorouk Online.

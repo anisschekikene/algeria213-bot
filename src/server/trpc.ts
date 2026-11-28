@@ -37,6 +37,7 @@ const sourceIdSchema = z.enum([
   'echorouk',
   'tsa',
   'lesoir',
+  'aps-tz',
 ]);
 
 export const appRouter = t.router({

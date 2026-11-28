@@ -6,7 +6,7 @@ By viewing or interacting with `algeria213-bot` on Reddit, you agree to these Te
 
 ## 1. Description of Service
 
-`algeria213-bot` is a Devvit application built for `r/Algeria_213` that aggregates public headlines and links from established Algerian and regional news outlets in English, Arabic, and French, and optionally posts daily news roundup threads when enabled by subreddit moderators.
+`algeria213-bot` is a Devvit application built for `r/Algeria_213` that aggregates public headlines and links from established Algerian and regional news outlets in English, Arabic, French, and Tamazight, and optionally posts daily news roundup threads when enabled by subreddit moderators.
 
 ## 2. Third-Party Content
 

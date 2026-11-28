@@ -1,4 +1,4 @@
-export type NewsLanguage = 'en' | 'ar' | 'fr';
+export type NewsLanguage = 'en' | 'ar' | 'fr' | 'tz';
 
 export type NewsCategory =
   | 'national'
@@ -14,7 +14,8 @@ export type NewsSourceId =
   | 'elkhabar'
   | 'echorouk'
   | 'tsa'
-  | 'lesoir';
+  | 'lesoir'
+  | 'aps-tz';
 
 export type NewsSourceFormat = 'aps-html' | 'rss';
 
@@ -154,6 +155,18 @@ export const NEWS_SOURCES: readonly NewsSource[] = [
     isOfficialWire: false,
     defaultEnabled: true,
   },
+  {
+    id: 'aps-tz',
+    name: 'Algeria Press Service (Tamazight)',
+    shortName: 'APS Tamazight',
+    language: 'tz',
+    format: 'aps-html',
+    feedUrl: 'https://www.aps.dz/tamazight-tal',
+    siteUrl: 'https://www.aps.dz/tamazight-tal',
+    description: 'Official national news agency in Tamazight (Latin script)',
+    isOfficialWire: true,
+    defaultEnabled: true,
+  },
 ];
 
 export const DEFAULT_MOD_CONFIG: ModConfig = {
@@ -164,6 +177,7 @@ export const DEFAULT_MOD_CONFIG: ModConfig = {
     echorouk: true,
     tsa: true,
     lesoir: true,
+    'aps-tz': true,
   },
   blockedKeywords: [],
   autoDigestEnabled: false,
@@ -172,4 +186,4 @@ export const DEFAULT_MOD_CONFIG: ModConfig = {
   autoDigestFlairText: 'National News',
 };
 
-export const LANGUAGE_ORDER: readonly NewsLanguage[] = ['en', 'ar', 'fr'];
+export const LANGUAGE_ORDER: readonly NewsLanguage[] = ['en', 'ar', 'fr', 'tz'];

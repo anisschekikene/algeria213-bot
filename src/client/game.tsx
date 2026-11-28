@@ -28,6 +28,7 @@ const LANGUAGE_TABS: { id: LanguageFilter; label: string }[] = [
   { id: 'en', label: 'English' },
   { id: 'ar', label: 'العربية' },
   { id: 'fr', label: 'Français' },
+  { id: 'tz', label: 'Tamazight' },
   { id: 'all', label: 'All' },
 ];
 
@@ -96,6 +97,7 @@ export const App = () => {
       en: articles.filter((a) => a.language === 'en').length,
       ar: articles.filter((a) => a.language === 'ar').length,
       fr: articles.filter((a) => a.language === 'fr').length,
+      tz: articles.filter((a) => a.language === 'tz').length,
       all: articles.length,
     };
   }, [articles]);
@@ -235,7 +237,7 @@ export const App = () => {
                   r/Algeria_213 National News Wire
                 </h1>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                  Algerian press wires (EN / AR / FR)
+                  Algerian press wires (EN / AR / FR / TZ)
                   {hub?.lastSyncAt
                     ? ` · Updated ${formatRelativeTime(hub.lastSyncAt)}`
                     : ''}
@@ -480,7 +482,7 @@ export const App = () => {
 
                   <label className="flex cursor-pointer items-center justify-between rounded border border-neutral-200 px-3 py-2 dark:border-neutral-800">
                     <span className="text-xs font-medium">
-                      Include AR & FR Highlights
+                      Include AR, FR & TZ Highlights
                     </span>
                     <input
                       type="checkbox"
@@ -646,8 +648,8 @@ export const App = () => {
       <footer className="border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
         <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
           <span>
-            APS · AllAfrica Algeria · El Khabar · Echorouk · TSA · Le Soir
-            d Algerie
+            APS (EN / TZ) · AllAfrica Algeria · El Khabar · Echorouk · TSA · Le
+            Soir d Algerie
           </span>
           <button
             type="button"

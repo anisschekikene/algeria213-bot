@@ -43,6 +43,7 @@ vi.mock('./trpc', () => ({
               echorouk: true,
               tsa: true,
               lesoir: true,
+              'aps-tz': true,
             },
             blockedKeywords: [],
             autoDigestEnabled: false,

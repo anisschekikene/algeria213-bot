@@ -102,6 +102,30 @@ const ENGLISH_MONTHS: Record<string, string> = {
   december: '12',
 };
 
+const TAMAZIGHT_MONTHS: Record<string, string> = {
+  yennayer: '01',
+  furar: '02',
+  'fuṛaṛ': '02',
+  'meɣres': '03',
+  meghres: '03',
+  yebrir: '04',
+  ibrir: '04',
+  mayyu: '05',
+  maggu: '05',
+  yunyu: '06',
+  yulyu: '07',
+  'ɣuct': '08',
+  ghuct: '08',
+  ctember: '09',
+  'ctembeṛ': '09',
+  tuber: '10',
+  'tubeṛ': '10',
+  wamber: '11',
+  'wambeṛ': '11',
+  dujember: '12',
+  'dujembeṛ': '12',
+};
+
 export const parseFlexibleDate = (
   raw: string | undefined,
   fallbackIso: string
@@ -145,6 +169,22 @@ export const parseFlexibleDate = (
     }
   }
 
+  // Format used by APS Tamazight: "Akras 25 Wamber 2026"
+  const tzDateMatch =
+    /(?:[a-z]+\s+)?(\d{1,2})\s+([a-zɣṛ]+)\s+(\d{4})/i.exec(cleaned);
+  if (tzDateMatch) {
+    const day = tzDateMatch[1]!.padStart(2, '0');
+    const month = TAMAZIGHT_MONTHS[tzDateMatch[2]!.toLowerCase()];
+    const year = tzDateMatch[3]!;
+    if (month) {
+      const iso = `${year}-${month}-${day}T12:00:00+01:00`;
+      const parsed = Date.parse(iso);
+      if (!Number.isNaN(parsed)) {
+        return new Date(parsed).toISOString();
+      }
+    }
+  }
+
   const parsedMs = Date.parse(cleaned);
   if (!Number.isNaN(parsedMs)) {
     return new Date(parsedMs).toISOString();
@@ -161,35 +201,35 @@ export const inferCategory = (
   const haystack = `${url} ${title} ${rawCategories.join(' ')}`.toLowerCase();
 
   if (
-    /sport|football|soccer|caf|can\b|faf|mc alger|usma|jsk|crb|ess|coupe|match|رياضة|كرة|الخضر|مولودية|وفاق|شبيبة/.test(
+    /sport|football|soccer|caf|can\b|faf|mc alger|usma|jsk|crb|ess|coupe|match|addal|رياضة|كرة|الخضر|مولودية|وفاق|شبيبة/.test(
       haystack
     )
   ) {
     return 'sports';
   }
   if (
-    /econom|financ|business|sonatrach|energy|gas|oil|mining|port|bank|dinar|trade|invest|agricult|اقتصاد|طاقة|سوناطراك|بنك|استثمار|تجارة|فلاحة|مالية/.test(
+    /econom|financ|business|sonatrach|energy|gas|oil|mining|port|bank|dinar|trade|invest|agricult|tadamsa|inaɣzen|اقتصاد|طاقة|سوناطراك|بنك|استثمار|تجارة|فلاحة|مالية/.test(
       haystack
     )
   ) {
     return 'economy';
   }
   if (
-    /diplom|foreign|attaf|un\b|african union|ambassador|summit|treaty|bilateral|monde|international|دبلوماس|خارجية|سفير|قمة|أمم|دولي/.test(
+    /diplom|foreign|attaf|un\b|african union|ambassador|summit|treaty|bilateral|monde|international|amadal|دبلوماس|خارجية|سفير|قمة|أمم|دولي/.test(
       haystack
     )
   ) {
     return 'diplomacy';
   }
   if (
-    /tech|digital|egdi|startup|telecom|ai\b|cyber|science|space|internet|تكنولوج|رقمن|اتصالات|انترنت|ذكاء/.test(
+    /tech|digital|egdi|startup|telecom|ai\b|cyber|science|space|internet|taɣwalt|تكنولوج|رقمن|اتصالات|انترنت|ذكاء/.test(
       haystack
     )
   ) {
     return 'tech';
   }
   if (
-    /cultur|cinema|film|book|heritage|music|festival|museum|art|ثقاف|سينما|فيلم|تراث|مهرجان|كتاب|فن/.test(
+    /cultur|cinema|film|book|heritage|music|festival|museum|art|idles|ثقاف|سينما|فيلم|تراث|مهرجان|كتاب|فن/.test(
       haystack
     )
   ) {
@@ -295,9 +335,9 @@ export const parseRssFeed = (
 };
 
 const APS_ARTICLE_HREF_REGEX =
-  /<a\b[^>]*href="(\/en\/(?:presidency-news|algeria|economy|sport|culture|world)\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  /<a\b[^>]*href="(\/(?:en|tamazight-tal)\/(?:presidence-news|algeria|algerie|economy|economie|sport|culture|world|monde|societe)\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
 
-export const parseApsEnglishHtml = (
+export const parseApsHtml = (
   html: string,
   source: NewsSource,
   nowIso: string = new Date().toISOString()
@@ -305,6 +345,7 @@ export const parseApsEnglishHtml = (
   const items: NewsArticle[] = [];
   const seenUrls = new Set<string>();
 
+  APS_ARTICLE_HREF_REGEX.lastIndex = 0;
   let match: RegExpExecArray | null = APS_ARTICLE_HREF_REGEX.exec(html);
   while (match !== null) {
     const path = match[1] ?? '';
@@ -334,16 +375,17 @@ export const parseApsEnglishHtml = (
       pMatch = pRegex.exec(inner);
     }
 
-    const title = stripHtmlTags(titleAttr || altAttr || pTexts[0] || '');
+    const title = stripHtmlTags(pTexts[0] || titleAttr || altAttr || '');
     if (!title || title.length < 12) {
       match = APS_ARTICLE_HREF_REGEX.exec(html);
       continue;
     }
 
-    const dateCandidate = pTexts.find((text) =>
-      /(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2},\s+\d{4}/i.test(
-        text
-      )
+    const dateCandidate = pTexts.find(
+      (text) =>
+        /(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2},\s+\d{4}/i.test(
+          text
+        ) || /\d{1,2}\s+[a-zɣṛ]+\s+\d{4}/i.test(text)
     );
 
     seenUrls.add(url);
@@ -353,10 +395,13 @@ export const parseApsEnglishHtml = (
       url,
       sourceId: source.id,
       sourceName: source.shortName,
-      language: 'en',
+      language: source.language,
       category: inferCategory(url, title),
       publishedAt: parseFlexibleDate(dateCandidate, nowIso),
-      summary: 'Official wire report from Algeria Press Service.',
+      summary:
+        source.language === 'tz'
+          ? 'Asali n tnegga n isalen n Dzayer (APS).'
+          : 'Official wire report from Algeria Press Service.',
       isOfficialWire: true,
     });
 
@@ -365,3 +410,5 @@ export const parseApsEnglishHtml = (
 
   return items;
 };
+
+export const parseApsEnglishHtml = parseApsHtml;
