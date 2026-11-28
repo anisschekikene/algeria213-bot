@@ -1,45 +1,30 @@
-export const AlgeriaFlagBar = () => {
-  return (
-    <div className="flex h-1.5 w-full overflow-hidden">
-      <div className="h-full w-1/3 bg-[#006233]" />
-      <div className="h-full w-1/3 bg-white dark:bg-neutral-100" />
-      <div className="h-full w-1/3 bg-[#D21034]" />
-    </div>
-  );
-};
-
-export const AlgeriaCrescentBadge = ({
-  size = 28,
-}: {
-  size?: number;
-}) => {
+export const AlgeriaMark = ({ size = 22 }: { size?: number }) => {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 36 36"
+      viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"
       className="shrink-0"
     >
-      <rect width="18" height="36" rx="0" fill="#006233" />
-      <rect x="18" width="18" height="36" fill="#FFFFFF" />
+      <rect width="12" height="24" fill="#006233" />
+      <rect x="12" width="12" height="24" fill="#FFFFFF" />
       <rect
-        x="0.75"
-        y="0.75"
-        width="34.5"
-        height="34.5"
-        rx="7.25"
-        stroke="#006233"
-        strokeOpacity="0.25"
-        strokeWidth="1.5"
+        x="0.5"
+        y="0.5"
+        width="23"
+        height="23"
+        rx="2.5"
+        stroke="#000000"
+        strokeOpacity="0.15"
       />
       <path
-        d="M20.8 10.6C16.7 10.6 13.4 13.9 13.4 18C13.4 22.1 16.7 25.4 20.8 25.4C22.4 25.4 23.9 24.9 25.1 24C23.5 25.8 21.1 27 18.4 27C13.4 27 9.4 23 9.4 18C9.4 13 13.4 9 18.4 9C21.1 9 23.5 10.2 25.1 12C23.9 11.1 22.4 10.6 20.8 10.6Z"
+        d="M14 7.2C11.4 7.2 9.3 9.3 9.3 12C9.3 14.7 11.4 16.8 14 16.8C15.1 16.8 16.1 16.4 16.9 15.8C15.8 17.1 14.2 17.9 12.4 17.9C9.1 17.9 6.5 15.3 6.5 12C6.5 8.7 9.1 6.1 12.4 6.1C14.2 6.1 15.8 6.9 16.9 8.2C16.1 7.6 15.1 7.2 14 7.2Z"
         fill="#D21034"
       />
       <polygon
-        points="21.6,14.5 22.4,16.8 24.8,16.8 22.9,18.2 23.6,20.5 21.6,19.1 19.6,20.5 20.3,18.2 18.4,16.8 20.8,16.8"
+        points="14.6,9.7 15.1,11.2 16.7,11.2 15.4,12.1 15.9,13.6 14.6,12.7 13.3,13.6 13.8,12.1 12.5,11.2 14.1,11.2"
         fill="#D21034"
       />
     </svg>

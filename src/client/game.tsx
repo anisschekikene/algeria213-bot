@@ -16,10 +16,7 @@ import {
   type NewsLanguage,
   type NewsSourceId,
 } from '../shared/news';
-import {
-  AlgeriaCrescentBadge,
-  AlgeriaFlagBar,
-} from './components/AlgeriaEmblem';
+import { AlgeriaMark } from './components/AlgeriaEmblem';
 import { CATEGORY_LABELS, formatRelativeTime } from './utils';
 import { trpc } from './trpc';
 
@@ -54,7 +51,6 @@ export const App = () => {
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Mod panel draft fields
   const [newKeyword, setNewKeyword] = useState('');
   const [digestEnabled, setDigestEnabled] = useState(false);
   const [digestMaxItems, setDigestMaxItems] = useState(8);
@@ -228,27 +224,20 @@ export const App = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F7F9F8] text-[#111814] dark:bg-[#0B120E] dark:text-[#ECF2EE]">
-      <AlgeriaFlagBar />
-
-      <header className="sticky top-0 z-20 border-b border-[#DCE6DF] bg-white/95 backdrop-blur dark:border-[#1E2E24] dark:bg-[#111B15]/95">
-        <div className="mx-auto max-w-4xl px-4 py-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="flex min-h-screen flex-col border-t-2 border-[#006233] bg-white text-[#111315] dark:bg-[#0E1113] dark:text-[#EDEFF1]">
+      <header className="sticky top-0 z-20 border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-[#0E1113]">
+        <div className="mx-auto max-w-3xl px-4 pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
             <div className="flex items-center gap-2.5">
-              <AlgeriaCrescentBadge size={34} />
+              <AlgeriaMark size={24} />
               <div>
-                <div className="flex items-center gap-2">
-                  <h1 className="text-base font-bold tracking-tight text-[#006233] dark:text-[#4CD489] sm:text-lg">
-                    r/Algeria_213 National News Wire
-                  </h1>
-                  <span className="rounded bg-[#D21034] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                    DZ
-                  </span>
-                </div>
-                <p className="text-xs text-[#55665C] dark:text-[#90A698]">
-                  Local Algerian press wires (English primary, Arabic, French)
+                <h1 className="text-base font-bold tracking-tight">
+                  r/Algeria_213 National News Wire
+                </h1>
+                <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                  Algerian press wires (EN / AR / FR)
                   {hub?.lastSyncAt
-                    ? ` | Updated ${formatRelativeTime(hub.lastSyncAt)}`
+                    ? ` · Updated ${formatRelativeTime(hub.lastSyncAt)}`
                     : ''}
                 </p>
               </div>
@@ -256,28 +245,28 @@ export const App = () => {
 
             <div className="flex items-center gap-2">
               {hub?.isModerator ? (
-                <div className="inline-flex rounded-lg border border-[#DCE6DF] bg-[#F2F6F3] p-0.5 dark:border-[#213328] dark:bg-[#0D1611]">
+                <div className="inline-flex rounded border border-neutral-200 bg-neutral-100 p-0.5 text-xs dark:border-neutral-800 dark:bg-neutral-900">
                   <button
                     type="button"
                     onClick={() => setActiveView('wire')}
-                    className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-sm px-2.5 py-1 font-medium ${
                       activeView === 'wire'
-                        ? 'bg-[#006233] text-white'
-                        : 'text-[#44554B] hover:text-[#111814] dark:text-[#9AB0A2] dark:hover:text-white'
+                        ? 'bg-white text-[#111315] shadow-xs dark:bg-neutral-800 dark:text-white'
+                        : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
                     }`}
                   >
-                    News Wire
+                    Wire
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveView('mod')}
-                    className={`cursor-pointer rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
+                    className={`cursor-pointer rounded-sm px-2.5 py-1 font-medium ${
                       activeView === 'mod'
-                        ? 'bg-[#D21034] text-white'
-                        : 'text-[#44554B] hover:text-[#111814] dark:text-[#9AB0A2] dark:hover:text-white'
+                        ? 'bg-white text-[#D21034] shadow-xs dark:bg-neutral-800 dark:text-[#F46B83]'
+                        : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white'
                     }`}
                   >
-                    Mod Controls
+                    Mod
                   </button>
                 </div>
               ) : null}
@@ -286,7 +275,7 @@ export const App = () => {
                 type="button"
                 disabled={busy || loading}
                 onClick={() => void handleRefresh()}
-                className="cursor-pointer rounded-lg border border-[#006233]/30 bg-[#E8F5EE] px-3 py-1.5 text-xs font-semibold text-[#006233] transition-colors hover:bg-[#D5ECE0] disabled:opacity-50 dark:border-[#4CD489]/30 dark:bg-[#143322] dark:text-[#68E39E] dark:hover:bg-[#1A422C]"
+                className="cursor-pointer rounded border border-neutral-300 px-3 py-1 text-xs font-medium text-neutral-700 hover:bg-neutral-100 disabled:opacity-50 dark:border-neutral-700 dark:text-neutral-200 dark:hover:bg-neutral-800"
               >
                 {busy ? 'Syncing...' : 'Refresh'}
               </button>
@@ -294,8 +283,8 @@ export const App = () => {
           </div>
 
           {activeView === 'wire' ? (
-            <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <nav className="flex items-center gap-5 overflow-x-auto">
                 {LANGUAGE_TABS.map((tab) => {
                   const isActive = languageTab === tab.id;
                   const count = langCounts[tab.id];
@@ -304,88 +293,83 @@ export const App = () => {
                       key={tab.id}
                       type="button"
                       onClick={() => setLanguageTab(tab.id)}
-                      className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      className={`shrink-0 cursor-pointer border-b-2 pb-2 text-xs font-semibold transition-colors ${
                         isActive
-                          ? 'bg-[#006233] text-white dark:bg-[#007A3D]'
-                          : 'border border-[#DCE6DF] bg-white text-[#3C4B42] hover:border-[#006233] dark:border-[#213328] dark:bg-[#15221A] dark:text-[#B4C5BA]'
+                          ? 'border-[#006233] text-[#006233] dark:border-[#3DB877] dark:text-[#3DB877]'
+                          : 'border-transparent text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200'
                       }`}
                     >
                       {tab.label} ({count})
                     </button>
                   );
                 })}
-              </div>
+              </nav>
 
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search headlines or sources..."
-                className="w-full rounded-lg border border-[#DCE6DF] bg-[#F7F9F8] px-3 py-1.5 text-xs text-[#111814] placeholder-[#6A7B71] focus:border-[#006233] focus:outline-none dark:border-[#213328] dark:bg-[#0D1611] dark:text-[#ECF2EE] dark:placeholder-[#7A8F82] sm:w-60"
-              />
+              <div className="pb-2">
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search headlines..."
+                  className="w-full rounded border border-neutral-300 bg-neutral-50 px-2.5 py-1 text-xs text-[#111315] placeholder-neutral-400 focus:border-[#006233] focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-[#EDEFF1] sm:w-52"
+                />
+              </div>
             </div>
           ) : null}
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-4">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-4">
         {loading ? (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[0, 1, 2, 3, 4, 5].map((idx) => (
-              <div
-                key={idx}
-                className="h-32 animate-pulse rounded-xl border border-[#DCE6DF] bg-white dark:border-[#1E2E24] dark:bg-[#111B15]"
-              />
+          <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
+            {[0, 1, 2, 3, 4].map((idx) => (
+              <div key={idx} className="py-4">
+                <div className="h-3 w-28 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
+                <div className="mt-2 h-4 w-3/4 animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
+                <div className="mt-2 h-3 w-full animate-pulse rounded bg-neutral-200 dark:bg-neutral-800" />
+              </div>
             ))}
           </div>
         ) : activeView === 'mod' && hub?.isModerator ? (
-          <div className="space-y-5">
-            <section className="rounded-xl border border-[#DCE6DF] bg-white p-4 dark:border-[#1E2E24] dark:bg-[#111B15]">
+          <div className="space-y-6">
+            <section>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-bold text-[#111814] dark:text-white">
-                    Verified Algerian Sources
-                  </h2>
-                  <p className="text-xs text-[#55665C] dark:text-[#90A698]">
-                    Toggle outlets included in the wire and scheduled syncs
-                    (runs every 30 min).
+                  <h2 className="text-sm font-bold">Sources</h2>
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    Background sync runs every 30 minutes.
                   </p>
                 </div>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void handleRefresh()}
-                  className="cursor-pointer rounded-lg bg-[#006233] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#004D28] disabled:opacity-50"
+                  className="cursor-pointer rounded bg-[#006233] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#004D28] disabled:opacity-50"
                 >
                   Sync Feeds Now
                 </button>
               </div>
 
-              <div className="grid gap-2.5 sm:grid-cols-2">
+              <div className="divide-y divide-neutral-200 rounded border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
                 {NEWS_SOURCES.map((source) => {
                   const enabled = hub.config.enabledSources[source.id];
                   const status = hub.statuses[source.id];
                   return (
                     <div
                       key={source.id}
-                      className="flex items-start justify-between gap-3 rounded-lg border border-[#DCE6DF] bg-[#FAFBF9] p-3 dark:border-[#213328] dark:bg-[#0D1611]"
+                      className="flex items-center justify-between gap-4 px-3.5 py-2.5"
                     >
                       <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="text-xs font-bold text-[#111814] dark:text-white">
-                            {source.name}
-                          </span>
-                          <span className="rounded bg-[#E8F5EE] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#006233] dark:bg-[#143322] dark:text-[#68E39E]">
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="font-semibold">{source.name}</span>
+                          <span className="uppercase text-neutral-400">
                             {source.language}
                           </span>
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[#55665C] dark:text-[#90A698]">
-                          {source.description}
-                        </p>
-                        <p className="mt-1 text-[10px] text-[#6A7B71] dark:text-[#7E9486]">
+                        <p className="mt-0.5 truncate text-[11px] text-neutral-500 dark:text-neutral-400">
                           {status?.lastCheckedAt
                             ? status.ok
-                              ? `OK | ${status.itemCount} items | ${formatRelativeTime(status.lastCheckedAt)}`
+                              ? `OK · ${status.itemCount} items · ${formatRelativeTime(status.lastCheckedAt)}`
                               : `Error: ${status.errorMessage ?? 'Fetch failed'}`
                             : 'Pending first sync'}
                         </p>
@@ -394,11 +378,13 @@ export const App = () => {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => void handleToggleSource(source.id, !enabled)}
-                        className={`shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                        onClick={() =>
+                          void handleToggleSource(source.id, !enabled)
+                        }
+                        className={`shrink-0 cursor-pointer rounded px-2.5 py-1 text-xs font-medium ${
                           enabled
                             ? 'bg-[#006233] text-white hover:bg-[#004D28]'
-                            : 'bg-[#E3E9E5] text-[#4C5C52] hover:bg-[#D2DCD6] dark:bg-[#1C2A21] dark:text-[#9AB0A2]'
+                            : 'border border-neutral-300 text-neutral-600 hover:bg-neutral-100 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800'
                         }`}
                       >
                         {enabled ? 'Enabled' : 'Paused'}
@@ -409,36 +395,37 @@ export const App = () => {
               </div>
             </section>
 
-            <section className="rounded-xl border border-[#DCE6DF] bg-white p-4 dark:border-[#1E2E24] dark:bg-[#111B15]">
-              <h2 className="text-sm font-bold text-[#111814] dark:text-white">
-                Keyword Blocklist
-              </h2>
-              <p className="mt-0.5 text-xs text-[#55665C] dark:text-[#90A698]">
-                Hide articles matching any blocked word or phrase from both the
-                wire and daily digest.
+            <section className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
+              <h2 className="text-sm font-bold">Blocked Keywords</h2>
+              <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                Articles matching any blocked word are hidden from the wire and
+                roundup posts.
               </p>
 
-              <form onSubmit={(e) => void handleAddKeyword(e)} className="mt-3 flex gap-2">
+              <form
+                onSubmit={(e) => void handleAddKeyword(e)}
+                className="mt-3 flex gap-2"
+              >
                 <input
                   type="text"
                   value={newKeyword}
                   onChange={(e) => setNewKeyword(e.target.value)}
-                  placeholder="Add keyword or phrase to filter..."
-                  className="flex-1 rounded-lg border border-[#DCE6DF] bg-[#F7F9F8] px-3 py-1.5 text-xs text-[#111814] focus:border-[#006233] focus:outline-none dark:border-[#213328] dark:bg-[#0D1611] dark:text-white"
+                  placeholder="Add keyword or phrase..."
+                  className="flex-1 rounded border border-neutral-300 bg-neutral-50 px-3 py-1.5 text-xs focus:border-[#006233] focus:outline-none dark:border-neutral-700 dark:bg-neutral-900"
                 />
                 <button
                   type="submit"
                   disabled={busy || newKeyword.trim().length < 2}
-                  className="cursor-pointer rounded-lg bg-[#006233] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#004D28] disabled:opacity-50"
+                  className="cursor-pointer rounded bg-[#006233] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#004D28] disabled:opacity-50"
                 >
                   Block
                 </button>
               </form>
 
-              <div className="mt-3 flex flex-wrap gap-1.5">
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {hub.config.blockedKeywords.length === 0 ? (
-                  <span className="text-xs text-[#6A7B71] dark:text-[#829789]">
-                    No blocked keywords configured.
+                  <span className="text-xs text-neutral-500 dark:text-neutral-400">
+                    None configured.
                   </span>
                 ) : (
                   hub.config.blockedKeywords.map((kw) => (
@@ -446,32 +433,29 @@ export const App = () => {
                       key={kw}
                       type="button"
                       onClick={() => void handleRemoveKeyword(kw)}
-                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#F2C6CE] bg-[#FDECEF] px-2.5 py-1 text-xs font-medium text-[#9E0E29] hover:bg-[#FAD6DD] dark:border-[#4A1C25] dark:bg-[#2A1217] dark:text-[#F48FA0]"
+                      className="cursor-pointer rounded border border-neutral-300 px-2 py-0.5 text-xs text-neutral-700 hover:border-[#D21034] hover:text-[#D21034] dark:border-neutral-700 dark:text-neutral-300"
                     >
-                      <span>{kw}</span>
-                      <span aria-hidden="true">x</span>
+                      {kw} x
                     </button>
                   ))
                 )}
               </div>
             </section>
 
-            <section className="rounded-xl border border-[#DCE6DF] bg-white p-4 dark:border-[#1E2E24] dark:bg-[#111B15]">
+            <section className="border-t border-neutral-200 pt-5 dark:border-neutral-800">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-bold text-[#111814] dark:text-white">
-                    Daily Auto-Digest Post
-                  </h2>
-                  <p className="mt-0.5 text-xs text-[#55665C] dark:text-[#90A698]">
-                    Publishes a clean English-first national news roundup at
-                    20:00 Algeria time (19:00 UTC) when enabled.
+                  <h2 className="text-sm font-bold">Daily Auto-Digest Post</h2>
+                  <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                    Posts a roundup thread at 20:00 Algeria time (19:00 UTC)
+                    when enabled.
                   </p>
                 </div>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => void handlePostDigestNow()}
-                  className="cursor-pointer rounded-lg bg-[#D21034] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#B00D2B] disabled:opacity-50"
+                  className="cursor-pointer rounded bg-[#D21034] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#B00D2B] disabled:opacity-50"
                 >
                   Post Digest Now
                 </button>
@@ -482,8 +466,8 @@ export const App = () => {
                 className="mt-4 space-y-3"
               >
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[#DCE6DF] bg-[#FAFBF9] px-3 py-2.5 dark:border-[#213328] dark:bg-[#0D1611]">
-                    <span className="text-xs font-semibold">
+                  <label className="flex cursor-pointer items-center justify-between rounded border border-neutral-200 px-3 py-2 dark:border-neutral-800">
+                    <span className="text-xs font-medium">
                       Enable Daily Auto-Digest
                     </span>
                     <input
@@ -494,8 +478,8 @@ export const App = () => {
                     />
                   </label>
 
-                  <label className="flex cursor-pointer items-center justify-between rounded-lg border border-[#DCE6DF] bg-[#FAFBF9] px-3 py-2.5 dark:border-[#213328] dark:bg-[#0D1611]">
-                    <span className="text-xs font-semibold">
+                  <label className="flex cursor-pointer items-center justify-between rounded border border-neutral-200 px-3 py-2 dark:border-neutral-800">
+                    <span className="text-xs font-medium">
                       Include AR & FR Highlights
                     </span>
                     <input
@@ -506,8 +490,8 @@ export const App = () => {
                     />
                   </label>
 
-                  <label className="block rounded-lg border border-[#DCE6DF] bg-[#FAFBF9] px-3 py-2 dark:border-[#213328] dark:bg-[#0D1611]">
-                    <span className="block text-[11px] font-semibold text-[#55665C] dark:text-[#90A698]">
+                  <label className="block rounded border border-neutral-200 px-3 py-2 dark:border-neutral-800">
+                    <span className="block text-[11px] text-neutral-500 dark:text-neutral-400">
                       Max English Headlines (3 to 15)
                     </span>
                     <input
@@ -524,9 +508,9 @@ export const App = () => {
                     />
                   </label>
 
-                  <label className="block rounded-lg border border-[#DCE6DF] bg-[#FAFBF9] px-3 py-2 dark:border-[#213328] dark:bg-[#0D1611]">
-                    <span className="block text-[11px] font-semibold text-[#55665C] dark:text-[#90A698]">
-                      Post Flair Label (matched if available)
+                  <label className="block rounded border border-neutral-200 px-3 py-2 dark:border-neutral-800">
+                    <span className="block text-[11px] text-neutral-500 dark:text-neutral-400">
+                      Post Flair Label
                     </span>
                     <input
                       type="text"
@@ -542,29 +526,27 @@ export const App = () => {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="cursor-pointer rounded-lg bg-[#006233] px-4 py-2 text-xs font-semibold text-white hover:bg-[#004D28] disabled:opacity-50"
+                  className="cursor-pointer rounded bg-[#006233] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#004D28] disabled:opacity-50"
                 >
-                  Save Digest Settings
+                  Save Settings
                 </button>
               </form>
 
               {hub.digestHistory.length > 0 ? (
-                <div className="mt-4 border-t border-[#DCE6DF] pt-3 dark:border-[#213328]">
-                  <h3 className="mb-2 text-xs font-bold text-[#111814] dark:text-white">
-                    Recent Digest Posts
-                  </h3>
-                  <div className="space-y-1.5">
+                <div className="mt-4 border-t border-neutral-200 pt-3 dark:border-neutral-800">
+                  <h3 className="mb-2 text-xs font-bold">Recent Digests</h3>
+                  <div className="divide-y divide-neutral-200 dark:divide-neutral-800">
                     {hub.digestHistory.slice(0, 5).map((entry) => (
                       <button
                         key={entry.postId}
                         type="button"
                         onClick={() => navigateTo(entry.postUrl)}
-                        className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-[#DCE6DF] bg-[#FAFBF9] px-3 py-2 text-left text-xs hover:border-[#006233] dark:border-[#213328] dark:bg-[#0D1611]"
+                        className="flex w-full cursor-pointer items-center justify-between py-2 text-left text-xs hover:text-[#006233] dark:hover:text-[#3DB877]"
                       >
-                        <span className="truncate font-semibold text-[#006233] dark:text-[#4CD489]">
+                        <span className="truncate font-medium">
                           {entry.title}
                         </span>
-                        <span className="ml-2 shrink-0 text-[11px] text-[#55665C] dark:text-[#90A698]">
+                        <span className="ml-2 shrink-0 text-neutral-500 dark:text-neutral-400">
                           {entry.articleCount} stories
                         </span>
                       </button>
@@ -576,7 +558,7 @@ export const App = () => {
           </div>
         ) : (
           <div>
-            <div className="mb-4 flex flex-wrap items-center gap-1.5">
+            <div className="mb-3 flex flex-wrap items-center gap-3 border-b border-neutral-200 pb-2.5 text-xs dark:border-neutral-800">
               {CATEGORY_OPTIONS.map((cat) => {
                 const isActive = categoryFilter === cat;
                 return (
@@ -584,10 +566,10 @@ export const App = () => {
                     key={cat}
                     type="button"
                     onClick={() => setCategoryFilter(cat)}
-                    className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    className={`cursor-pointer font-medium transition-colors ${
                       isActive
-                        ? 'bg-[#D21034] text-white'
-                        : 'bg-white text-[#44554B] ring-1 ring-[#DCE6DF] hover:ring-[#006233] dark:bg-[#111B15] dark:text-[#B4C5BA] dark:ring-[#213328]'
+                        ? 'text-[#D21034] dark:text-[#F46B83]'
+                        : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200'
                     }`}
                   >
                     {cat === 'all' ? 'All Topics' : CATEGORY_LABELS[cat]}
@@ -597,103 +579,82 @@ export const App = () => {
             </div>
 
             {filteredArticles.length === 0 ? (
-              <div className="rounded-xl border border-[#DCE6DF] bg-white p-8 text-center dark:border-[#1E2E24] dark:bg-[#111B15]">
-                <p className="text-sm font-semibold text-[#111814] dark:text-white">
-                  No matching stories found
-                </p>
-                <p className="mt-1 text-xs text-[#55665C] dark:text-[#90A698]">
-                  Try switching language tabs, clearing the topic filter, or
-                  hitting Refresh.
+              <div className="py-10 text-center">
+                <p className="text-sm font-semibold">No stories available</p>
+                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                  {articles.length === 0
+                    ? 'Waiting for source sync or domain approval.'
+                    : 'Try another language tab, topic, or search term.'}
                 </p>
               </div>
             ) : (
-              <div className="grid gap-3 sm:grid-cols-2">
+              <ul className="divide-y divide-neutral-200 dark:divide-neutral-800">
                 {filteredArticles.map((article) => {
                   const isArabic = article.language === 'ar';
                   return (
-                    <article
-                      key={article.id}
-                      className="flex flex-col justify-between rounded-xl border border-[#DCE6DF] bg-white p-4 transition-colors hover:border-[#006233] dark:border-[#1E2E24] dark:bg-[#111B15] dark:hover:border-[#4CD489]"
-                    >
-                      <div>
-                        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span
-                              className={
-                                article.isOfficialWire
-                                  ? 'rounded bg-[#E8F5EE] px-2 py-0.5 text-[10px] font-bold text-[#006233] dark:bg-[#143322] dark:text-[#68E39E]'
-                                  : 'rounded bg-[#EEF2EF] px-2 py-0.5 text-[10px] font-bold text-[#3C4B42] dark:bg-[#1C2A21] dark:text-[#B4C5BA]'
-                              }
-                            >
-                              {article.sourceName}
-                            </span>
-                            <span className="rounded border border-[#DCE6DF] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[#55665C] dark:border-[#213328] dark:text-[#90A698]">
-                              {article.language}
-                            </span>
-                            <span className="text-[10px] font-semibold text-[#D21034] dark:text-[#F46B83]">
-                              {CATEGORY_LABELS[article.category]}
-                            </span>
-                          </div>
-                          <span className="text-[11px] text-[#6A7B71] dark:text-[#829789]">
-                            {formatRelativeTime(article.publishedAt)}
-                          </span>
-                        </div>
+                    <li key={article.id} className="py-3.5">
+                      <div className="mb-1 flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400">
+                        <span
+                          className={
+                            article.isOfficialWire
+                              ? 'font-semibold text-[#006233] dark:text-[#3DB877]'
+                              : 'font-medium text-neutral-700 dark:text-neutral-300'
+                          }
+                        >
+                          {article.sourceName}
+                        </span>
+                        <span>·</span>
+                        <span className="uppercase">{article.language}</span>
+                        <span>·</span>
+                        <span>{CATEGORY_LABELS[article.category]}</span>
+                        <span>·</span>
+                        <span>{formatRelativeTime(article.publishedAt)}</span>
+                      </div>
 
-                        <button
-                          type="button"
-                          onClick={() => navigateTo(article.url)}
+                      <button
+                        type="button"
+                        onClick={() => navigateTo(article.url)}
+                        dir={isArabic ? 'rtl' : 'ltr'}
+                        lang={article.language}
+                        className={`block w-full cursor-pointer text-[15px] font-semibold leading-snug text-[#111315] hover:text-[#006233] dark:text-[#EDEFF1] dark:hover:text-[#3DB877] ${
+                          isArabic ? 'text-right' : 'text-left'
+                        }`}
+                      >
+                        {article.title}
+                      </button>
+
+                      {article.summary ? (
+                        <p
                           dir={isArabic ? 'rtl' : 'ltr'}
                           lang={article.language}
-                          className={`block w-full cursor-pointer text-sm font-bold leading-snug text-[#111814] transition-colors hover:text-[#006233] dark:text-[#ECF2EE] dark:hover:text-[#4CD489] ${
+                          className={`mt-1 line-clamp-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400 ${
                             isArabic ? 'text-right' : 'text-left'
                           }`}
                         >
-                          {article.title}
-                        </button>
-
-                        {article.summary ? (
-                          <p
-                            dir={isArabic ? 'rtl' : 'ltr'}
-                            lang={article.language}
-                            className={`mt-2 line-clamp-3 text-xs leading-relaxed text-[#55665C] dark:text-[#9AB0A2] ${
-                              isArabic ? 'text-right' : 'text-left'
-                            }`}
-                          >
-                            {article.summary}
-                          </p>
-                        ) : null}
-                      </div>
-
-                      <div className="mt-3 flex items-center justify-between border-t border-[#EDF2EE] pt-2.5 dark:border-[#1A2920]">
-                        <button
-                          type="button"
-                          onClick={() => navigateTo(article.url)}
-                          className="cursor-pointer text-xs font-semibold text-[#006233] hover:underline dark:text-[#4CD489]"
-                        >
-                          Read full article
-                        </button>
-                      </div>
-                    </article>
+                          {article.summary}
+                        </p>
+                      ) : null}
+                    </li>
                   );
                 })}
-              </div>
+              </ul>
             )}
           </div>
         )}
       </main>
 
-      <footer className="border-t border-[#DCE6DF] bg-white px-4 py-3 dark:border-[#1E2E24] dark:bg-[#111B15]">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 text-xs text-[#55665C] dark:text-[#90A698]">
+      <footer className="border-t border-neutral-200 px-4 py-3 dark:border-neutral-800">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
           <span>
-            Sources: APS (EN), AllAfrica Algeria (EN), El Khabar (AR), Echorouk
-            (AR), TSA (FR), Le Soir d Algerie (FR)
+            APS · AllAfrica Algeria · El Khabar · Echorouk · TSA · Le Soir
+            d Algerie
           </span>
           <button
             type="button"
             onClick={() => navigateTo('https://www.reddit.com/r/Algeria_213')}
-            className="cursor-pointer font-semibold text-[#006233] hover:text-[#D21034] dark:text-[#4CD489] dark:hover:text-[#F46B83]"
+            className="cursor-pointer font-medium hover:text-[#111315] dark:hover:text-white"
           >
-            Back to r/Algeria_213
+            r/Algeria_213
           </button>
         </div>
       </footer>
