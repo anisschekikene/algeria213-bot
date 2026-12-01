@@ -7,7 +7,7 @@ This Privacy Policy explains what information `algeria213-bot` accesses and stor
 ## 1. Information We Access
 
 - **Reddit Session Context:** When a user opens the app, the server reads the current subreddit name, post ID, and signed-in Reddit username (`reddit.getCurrentUsername()`) strictly to verify whether the user is a moderator of the subreddit (`reddit.getModerators()`) before granting access to moderator-only settings.
-- **Public News Feeds:** The app performs read-only `GET` requests to publicly accessible news feeds on `www.aps.dz`, `allafrica.com`, `www.elkhabar.com`, `www.echoroukonline.com`, `www.tsa-algerie.com`, and `www.lesoirdalgerie.com`.
+- **Public News API:** The app performs read-only `GET` requests to the documented `newsdata.io` API (`country=dz`) in English, Arabic, and French using a server-side secret API key.
 
 ## 2. Information We Store
 

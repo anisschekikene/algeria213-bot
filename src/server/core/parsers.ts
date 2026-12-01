@@ -201,7 +201,7 @@ export const inferCategory = (
   const haystack = `${url} ${title} ${rawCategories.join(' ')}`.toLowerCase();
 
   if (
-    /sport|football|soccer|caf|can\b|faf|mc alger|usma|jsk|crb|ess|coupe|match|addal|رياضة|كرة|الخضر|مولودية|وفاق|شبيبة/.test(
+    /sport|football|soccer|\bcaf\b|\bcan\b|\bfaf\b|mc alger|\busma\b|\bjsk\b|\bcrb\b|\bess\b|coupe|\bmatch\b|addal|رياضة|كرة|الخضر|مولودية|وفاق|شبيبة/.test(
       haystack
     )
   ) {
@@ -238,177 +238,71 @@ export const inferCategory = (
   return 'national';
 };
 
-const extractXmlTag = (block: string, tagName: string): string => {
-  const regex = new RegExp(
-    `<${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tagName}>`,
-    'i'
-  );
-  const match = regex.exec(block);
-  return match?.[1]?.trim() ?? '';
-};
-
-const extractAllXmlTags = (block: string, tagName: string): string[] => {
-  const regex = new RegExp(
-    `<${tagName}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tagName}>`,
-    'gi'
-  );
-  const results: string[] = [];
-  let match: RegExpExecArray | null = regex.exec(block);
-  while (match !== null) {
-    if (match[1]) {
-      results.push(stripHtmlTags(match[1]));
-    }
-    match = regex.exec(block);
-  }
-  return results;
-};
-
-const isRelevantAllAfricaItem = (
-  title: string,
-  summary: string,
-  categories: string[]
-): boolean => {
-  const text = `${title} ${summary} ${categories.join(' ')}`.toLowerCase();
-  return (
-    text.includes('algeria') ||
-    text.includes('algerian') ||
-    text.includes('algiers') ||
-    text.includes('algerie presse service') ||
-    text.includes('sonatrach') ||
-    text.includes('tebboune')
-  );
-};
-
-export const parseRssFeed = (
-  xml: string,
+export const parseNewsDataPayload = (
+  payload: unknown,
   source: NewsSource,
   nowIso: string = new Date().toISOString()
 ): NewsArticle[] => {
+  if (!payload || typeof payload !== 'object') return [];
+  const obj = payload as {
+    status?: unknown;
+    results?: unknown;
+  };
+  if (obj.status !== 'success' || !Array.isArray(obj.results)) return [];
+
   const items: NewsArticle[] = [];
   const seenUrls = new Set<string>();
-  const itemMatches = xml.match(/<item\b[\s\S]*?<\/item>/gi) ?? [];
 
-  for (const block of itemMatches) {
-    const rawTitle = extractXmlTag(block, 'title');
-    const rawLink = extractXmlTag(block, 'link');
-    const rawDescription = extractXmlTag(block, 'description');
-    const rawPubDate =
-      extractXmlTag(block, 'pubDate') || extractXmlTag(block, 'dc:date');
-    const rawCategories = extractAllXmlTags(block, 'category');
+  for (const raw of obj.results) {
+    if (!raw || typeof raw !== 'object') continue;
+    const rec = raw as {
+      title?: unknown;
+      link?: unknown;
+      description?: unknown;
+      pubDate?: unknown;
+      source_name?: unknown;
+      source_id?: unknown;
+      category?: unknown;
+    };
 
-    const title = stripHtmlTags(rawTitle);
-    const url = normalizeArticleUrl(decodeHtmlEntities(rawLink));
-    if (!title || !url || !url.startsWith('http')) continue;
-    if (seenUrls.has(url)) continue;
-
-    const cleanSummary = truncateText(stripHtmlTags(rawDescription), 180);
-
-    if (
-      source.id === 'allafrica-dz' &&
-      !isRelevantAllAfricaItem(title, cleanSummary, rawCategories)
-    ) {
-      continue;
-    }
+    const title =
+      typeof rec.title === 'string' ? stripHtmlTags(rec.title) : '';
+    const rawLink = typeof rec.link === 'string' ? rec.link : '';
+    const url = normalizeArticleUrl(rawLink);
+    if (!title || !url.startsWith('http') || seenUrls.has(url)) continue;
 
     seenUrls.add(url);
-    const isApsSyndication =
-      source.id === 'allafrica-dz' &&
-      cleanSummary.toLowerCase().includes('algerie presse service');
+    const sourceLabel =
+      typeof rec.source_name === 'string' && rec.source_name.trim()
+        ? stripHtmlTags(rec.source_name)
+        : typeof rec.source_id === 'string' && rec.source_id.trim()
+          ? stripHtmlTags(rec.source_id)
+          : source.shortName;
+
+    const rawCategories = Array.isArray(rec.category)
+      ? rec.category.filter((c): c is string => typeof c === 'string')
+      : [];
+
+    const summary =
+      typeof rec.description === 'string'
+        ? truncateText(stripHtmlTags(rec.description), 180)
+        : '';
+
+    const pubRaw = typeof rec.pubDate === 'string' ? rec.pubDate : undefined;
 
     items.push({
       id: createArticleId(url),
       title,
       url,
       sourceId: source.id,
-      sourceName: isApsSyndication
-        ? 'AllAfrica / APS'
-        : source.shortName,
+      sourceName: sourceLabel,
       language: source.language,
       category: inferCategory(url, title, rawCategories),
-      publishedAt: parseFlexibleDate(rawPubDate, nowIso),
-      summary: cleanSummary,
-      isOfficialWire: source.isOfficialWire || isApsSyndication,
+      publishedAt: parseFlexibleDate(pubRaw, nowIso),
+      summary,
+      isOfficialWire: /aps|algerie presse|algeria press/i.test(sourceLabel),
     });
   }
 
   return items;
 };
-
-const APS_ARTICLE_HREF_REGEX =
-  /<a\b[^>]*href="(\/(?:en|tamazight-tal)\/(?:presidence-news|algeria|algerie|economy|economie|sport|culture|world|monde|societe)\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-
-export const parseApsHtml = (
-  html: string,
-  source: NewsSource,
-  nowIso: string = new Date().toISOString()
-): NewsArticle[] => {
-  const items: NewsArticle[] = [];
-  const seenUrls = new Set<string>();
-
-  APS_ARTICLE_HREF_REGEX.lastIndex = 0;
-  let match: RegExpExecArray | null = APS_ARTICLE_HREF_REGEX.exec(html);
-  while (match !== null) {
-    const path = match[1] ?? '';
-    const inner = match[2] ?? '';
-
-    // Only keep article slugs (avoid category index links)
-    const segments = path.split('/').filter(Boolean);
-    if (segments.length < 3) {
-      match = APS_ARTICLE_HREF_REGEX.exec(html);
-      continue;
-    }
-
-    const url = normalizeArticleUrl(`https://www.aps.dz${path}`);
-    if (seenUrls.has(url)) {
-      match = APS_ARTICLE_HREF_REGEX.exec(html);
-      continue;
-    }
-
-    const titleAttr = /title="([^"]+)"/i.exec(inner)?.[1];
-    const altAttr = /alt="([^"]+)"/i.exec(inner)?.[1];
-    const pTexts: string[] = [];
-    const pRegex = /<p\b[^>]*>([\s\S]*?)<\/p>/gi;
-    let pMatch: RegExpExecArray | null = pRegex.exec(inner);
-    while (pMatch !== null) {
-      const text = stripHtmlTags(pMatch[1] ?? '');
-      if (text) pTexts.push(text);
-      pMatch = pRegex.exec(inner);
-    }
-
-    const title = stripHtmlTags(pTexts[0] || titleAttr || altAttr || '');
-    if (!title || title.length < 12) {
-      match = APS_ARTICLE_HREF_REGEX.exec(html);
-      continue;
-    }
-
-    const dateCandidate = pTexts.find(
-      (text) =>
-        /(january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2},\s+\d{4}/i.test(
-          text
-        ) || /\d{1,2}\s+[a-zɣṛ]+\s+\d{4}/i.test(text)
-    );
-
-    seenUrls.add(url);
-    items.push({
-      id: createArticleId(url),
-      title,
-      url,
-      sourceId: source.id,
-      sourceName: source.shortName,
-      language: source.language,
-      category: inferCategory(url, title),
-      publishedAt: parseFlexibleDate(dateCandidate, nowIso),
-      summary:
-        source.language === 'tz'
-          ? 'Asali n tnegga n isalen n Dzayer (APS).'
-          : 'Official wire report from Algeria Press Service.',
-      isOfficialWire: true,
-    });
-
-    match = APS_ARTICLE_HREF_REGEX.exec(html);
-  }
-
-  return items;
-};
-
-export const parseApsEnglishHtml = parseApsHtml;

@@ -1,4 +1,4 @@
-import { context, reddit, redis } from '@devvit/web/server';
+import { context, reddit, redis, settings } from '@devvit/web/server';
 import {
   DEFAULT_MOD_CONFIG,
   LANGUAGE_ORDER,
@@ -11,7 +11,7 @@ import {
   type NewsSourceId,
   type SourceSyncStatus,
 } from '../../shared/news';
-import { parseApsHtml, parseRssFeed } from './parsers';
+import { parseNewsDataPayload } from './parsers';
 
 const KEYS = {
   config: 'algeria213:config',
@@ -144,7 +144,8 @@ export const isArticleBlocked = (
   blockedKeywords: string[]
 ): boolean => {
   if (blockedKeywords.length === 0) return false;
-  const text = `${article.title} ${article.summary}`.toLowerCase();
+  const text =
+    `${article.title} ${article.summary} ${article.sourceName}`.toLowerCase();
   return blockedKeywords.some((kw) => {
     const needle = kw.trim().toLowerCase();
     return needle.length > 0 && text.includes(needle);
@@ -171,21 +172,25 @@ const withTimeout = async <T>(
 
 const fetchSourceArticles = async (
   source: NewsSource,
-  nowIso: string
+  nowIso: string,
+  apiKey: string
 ): Promise<NewsArticle[]> => {
+  if (!apiKey) {
+    throw new Error(
+      'Missing API key (run: npx devvit settings set newsdataApiKey)'
+    );
+  }
+  const url = `${source.feedUrl}&apikey=${encodeURIComponent(apiKey)}`;
   const response = await withTimeout(
-    fetch(source.feedUrl, {
+    fetch(url, {
       method: 'GET',
       headers: {
         'User-Agent':
           'Algeria213NewsBot/1.0 (+https://www.reddit.com/r/Algeria_213)',
-        Accept:
-          source.format === 'rss'
-            ? 'application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
-            : 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8',
+        Accept: 'application/json',
       },
     }),
-    18000,
+    15000,
     source.shortName
   );
 
@@ -193,11 +198,8 @@ const fetchSourceArticles = async (
     throw new Error(`HTTP ${response.status}`);
   }
 
-  const body = await response.text();
-  if (source.format === 'aps-html') {
-    return parseApsHtml(body, source, nowIso);
-  }
-  return parseRssFeed(body, source, nowIso);
+  const json: unknown = await response.json();
+  return parseNewsDataPayload(json, source, nowIso);
 };
 
 const sortArticles = (articles: NewsArticle[]): NewsArticle[] => {
@@ -216,18 +218,20 @@ export const syncNewsFeeds = async (): Promise<{
   lastSyncAt: string;
 }> => {
   const nowIso = new Date().toISOString();
-  const [config, existingArticles, statuses] = await Promise.all([
+  const [config, existingArticles, statuses, rawApiKey] = await Promise.all([
     getModConfig(),
     getStoredArticles(),
     getStoredStatuses(),
+    settings.get<string>('newsdataApiKey').catch(() => ''),
   ]);
+  const apiKey = typeof rawApiKey === 'string' ? rawApiKey.trim() : '';
 
   const enabledSources = NEWS_SOURCES.filter(
     (source) => config.enabledSources[source.id]
   );
 
   const results = await Promise.allSettled(
-    enabledSources.map((source) => fetchSourceArticles(source, nowIso))
+    enabledSources.map((source) => fetchSourceArticles(source, nowIso, apiKey))
   );
 
   const freshByUrl = new Map<string, NewsArticle>();

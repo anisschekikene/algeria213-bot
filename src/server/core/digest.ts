@@ -80,10 +80,6 @@ export const buildDigestPostContent = (
     ? filtered.filter((article) => article.language === 'fr').slice(0, 3)
     : [];
 
-  const tzArticles = config.autoDigestIncludeArFr
-    ? filtered.filter((article) => article.language === 'tz').slice(0, 2)
-    : [];
-
   const title = `r/${subredditName} National News Roundup - ${dateLabel}`;
 
   const lines: string[] = [
@@ -105,8 +101,8 @@ export const buildDigestPostContent = (
     lines.push('');
   }
 
-  if (arArticles.length > 0 || frArticles.length > 0 || tzArticles.length > 0) {
-    lines.push('## Arabic, French & Tamazight Wire Highlights');
+  if (arArticles.length > 0 || frArticles.length > 0) {
+    lines.push('## Arabic & French Wire Highlights');
     lines.push('');
     for (const item of arArticles) {
       const headline = cleanHeadlineForMarkdown(item.title);
@@ -116,25 +112,17 @@ export const buildDigestPostContent = (
       const headline = cleanHeadlineForMarkdown(item.title);
       lines.push(`- [FR | ${item.sourceName}] [${headline}](${item.url})`);
     }
-    for (const item of tzArticles) {
-      const headline = cleanHeadlineForMarkdown(item.title);
-      lines.push(`- [TZ | ${item.sourceName}] [${headline}](${item.url})`);
-    }
     lines.push('');
   }
 
   lines.push(
-    'Open the pinned News Wire post in the subreddit to filter by English, Arabic, French, Tamazight, or topic.'
+    'Open the pinned News Wire post in the subreddit to filter by English, Arabic, French, or topic.'
   );
 
   return {
     title,
     body: lines.join('\n'),
-    articleCount:
-      enArticles.length +
-      arArticles.length +
-      frArticles.length +
-      tzArticles.length,
+    articleCount: enArticles.length + arArticles.length + frArticles.length,
   };
 };
 

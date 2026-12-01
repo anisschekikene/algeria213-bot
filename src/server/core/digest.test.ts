@@ -15,7 +15,7 @@ describe('digest formatting', () => {
         id: '1',
         title: 'Algeria expands renewable energy grid — official report',
         url: 'https://www.aps.dz/en/economy/test-1',
-        sourceId: 'aps-en',
+        sourceId: 'newsdata-en',
         sourceName: 'APS',
         language: 'en',
         category: 'economy',
@@ -27,7 +27,7 @@ describe('digest formatting', () => {
         id: '2',
         title: 'الجزائر تعلن عن خط جديد للسكك الحديدية',
         url: 'https://www.elkhabar.com/test-2',
-        sourceId: 'elkhabar',
+        sourceId: 'newsdata-ar',
         sourceName: 'El Khabar',
         language: 'ar',
         category: 'national',
@@ -39,7 +39,7 @@ describe('digest formatting', () => {
         id: '3',
         title: 'Hydrocarbures: nouveaux accords de partenariat',
         url: 'https://www.tsa-algerie.com/test-3',
-        sourceId: 'tsa',
+        sourceId: 'newsdata-fr',
         sourceName: 'TSA',
         language: 'fr',
         category: 'economy',
@@ -61,9 +61,7 @@ describe('digest formatting', () => {
     );
     expect(digest.articleCount).toBe(3);
     expect(digest.body).toContain('## Top Stories (English)');
-    expect(digest.body).toContain(
-      '## Arabic, French & Tamazight Wire Highlights'
-    );
+    expect(digest.body).toContain('## Arabic & French Wire Highlights');
     expect(digest.body).not.toMatch(/[\u2013\u2014]/);
     expect(digest.title).not.toMatch(/[\u2013\u2014]/);
   });

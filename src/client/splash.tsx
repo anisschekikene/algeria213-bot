@@ -77,7 +77,7 @@ export const Splash = () => {
             <span className="text-[11px] text-neutral-500 dark:text-neutral-400">
               {hub?.lastSyncAt
                 ? `Updated ${formatRelativeTime(hub.lastSyncAt)}`
-                : 'EN / AR / FR / TZ'}
+                : 'EN / AR / FR'}
             </span>
           </div>
         </header>

@@ -30,15 +30,7 @@ const moderatorProcedure = publicProcedure.use(async ({ next }) => {
   return next();
 });
 
-const sourceIdSchema = z.enum([
-  'aps-en',
-  'allafrica-dz',
-  'elkhabar',
-  'echorouk',
-  'tsa',
-  'lesoir',
-  'aps-tz',
-]);
+const sourceIdSchema = z.enum(['newsdata-en', 'newsdata-ar', 'newsdata-fr']);
 
 export const appRouter = t.router({
   news: t.router({

@@ -38,13 +38,17 @@
     "http": {
       "enable": true,
       "domains": [
-        "www.aps.dz",
-        "allafrica.com",
-        "www.elkhabar.com",
-        "www.echoroukonline.com",
-        "www.tsa-algerie.com",
-        "www.lesoirdalgerie.com"
+        "newsdata.io"
       ]
+    }
+  },
+  "settings": {
+    "global": {
+      "newsdataApiKey": {
+        "type": "string",
+        "label": "NewsData.io API Key",
+        "isSecret": true
+      }
     }
   },
   "scheduler": {

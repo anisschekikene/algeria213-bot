@@ -1,4 +1,4 @@
-export type NewsLanguage = 'en' | 'ar' | 'fr' | 'tz';
+export type NewsLanguage = 'en' | 'ar' | 'fr';
 
 export type NewsCategory =
   | 'national'
@@ -8,16 +8,9 @@ export type NewsCategory =
   | 'culture'
   | 'sports';
 
-export type NewsSourceId =
-  | 'aps-en'
-  | 'allafrica-dz'
-  | 'elkhabar'
-  | 'echorouk'
-  | 'tsa'
-  | 'lesoir'
-  | 'aps-tz';
+export type NewsSourceId = 'newsdata-en' | 'newsdata-ar' | 'newsdata-fr';
 
-export type NewsSourceFormat = 'aps-html' | 'rss';
+export type NewsSourceFormat = 'newsdata-json';
 
 export type NewsSource = {
   id: NewsSourceId;
@@ -84,100 +77,48 @@ export type NewsHubState = {
 
 export const NEWS_SOURCES: readonly NewsSource[] = [
   {
-    id: 'aps-en',
-    name: 'Algeria Press Service (APS)',
-    shortName: 'APS',
+    id: 'newsdata-en',
+    name: 'Algeria News Wire (English)',
+    shortName: 'Algeria EN',
     language: 'en',
-    format: 'aps-html',
-    feedUrl: 'https://www.aps.dz/en',
-    siteUrl: 'https://www.aps.dz/en',
-    description: 'Official national news agency in English',
+    format: 'newsdata-json',
+    feedUrl: 'https://newsdata.io/api/1/latest?country=dz&language=en',
+    siteUrl: 'https://newsdata.io',
+    description: 'English Algeria headlines via NewsData.io API',
     isOfficialWire: true,
     defaultEnabled: true,
   },
   {
-    id: 'allafrica-dz',
-    name: 'AllAfrica Algeria Wire',
-    shortName: 'AllAfrica',
-    language: 'en',
-    format: 'rss',
-    feedUrl: 'https://allafrica.com/tools/headlines/rdf/algeria/headlines.rdf',
-    siteUrl: 'https://allafrica.com/algeria/',
-    description: 'English Algeria dispatches (APS syndication & regional reports)',
-    isOfficialWire: false,
-    defaultEnabled: true,
-  },
-  {
-    id: 'elkhabar',
-    name: 'El Khabar',
-    shortName: 'El Khabar',
+    id: 'newsdata-ar',
+    name: 'Algeria News Wire (Arabic)',
+    shortName: 'Algeria AR',
     language: 'ar',
-    format: 'rss',
-    feedUrl: 'https://www.elkhabar.com/feed/',
-    siteUrl: 'https://www.elkhabar.com',
-    description: 'Established national Arabic daily',
+    format: 'newsdata-json',
+    feedUrl: 'https://newsdata.io/api/1/latest?country=dz&language=ar',
+    siteUrl: 'https://newsdata.io',
+    description: 'Arabic Algeria headlines via NewsData.io API',
     isOfficialWire: false,
     defaultEnabled: true,
   },
   {
-    id: 'echorouk',
-    name: 'Echorouk Online',
-    shortName: 'Echorouk',
-    language: 'ar',
-    format: 'rss',
-    feedUrl: 'https://www.echoroukonline.com/feed/',
-    siteUrl: 'https://www.echoroukonline.com',
-    description: 'Major Algerian Arabic news portal',
-    isOfficialWire: false,
-    defaultEnabled: true,
-  },
-  {
-    id: 'tsa',
-    name: 'TSA (Tout sur l Algerie)',
-    shortName: 'TSA',
+    id: 'newsdata-fr',
+    name: 'Algeria News Wire (French)',
+    shortName: 'Algeria FR',
     language: 'fr',
-    format: 'rss',
-    feedUrl: 'https://www.tsa-algerie.com/feed/',
-    siteUrl: 'https://www.tsa-algerie.com',
-    description: 'Algerian francophone national and economic news',
+    format: 'newsdata-json',
+    feedUrl: 'https://newsdata.io/api/1/latest?country=dz&language=fr',
+    siteUrl: 'https://newsdata.io',
+    description: 'French Algeria headlines via NewsData.io API',
     isOfficialWire: false,
-    defaultEnabled: true,
-  },
-  {
-    id: 'lesoir',
-    name: 'Le Soir d Algerie',
-    shortName: 'Le Soir',
-    language: 'fr',
-    format: 'rss',
-    feedUrl: 'https://www.lesoirdalgerie.com/feed/',
-    siteUrl: 'https://www.lesoirdalgerie.com',
-    description: 'Established Algerian francophone daily newspaper',
-    isOfficialWire: false,
-    defaultEnabled: true,
-  },
-  {
-    id: 'aps-tz',
-    name: 'Algeria Press Service (Tamazight)',
-    shortName: 'APS Tamazight',
-    language: 'tz',
-    format: 'aps-html',
-    feedUrl: 'https://www.aps.dz/tamazight-tal',
-    siteUrl: 'https://www.aps.dz/tamazight-tal',
-    description: 'Official national news agency in Tamazight (Latin script)',
-    isOfficialWire: true,
     defaultEnabled: true,
   },
 ];
 
 export const DEFAULT_MOD_CONFIG: ModConfig = {
   enabledSources: {
-    'aps-en': true,
-    'allafrica-dz': true,
-    elkhabar: true,
-    echorouk: true,
-    tsa: true,
-    lesoir: true,
-    'aps-tz': true,
+    'newsdata-en': true,
+    'newsdata-ar': true,
+    'newsdata-fr': true,
   },
   blockedKeywords: [],
   autoDigestEnabled: false,
@@ -186,4 +127,4 @@ export const DEFAULT_MOD_CONFIG: ModConfig = {
   autoDigestFlairText: 'National News',
 };
 
-export const LANGUAGE_ORDER: readonly NewsLanguage[] = ['en', 'ar', 'fr', 'tz'];
+export const LANGUAGE_ORDER: readonly NewsLanguage[] = ['en', 'ar', 'fr'];
