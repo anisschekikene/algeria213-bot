@@ -51,6 +51,7 @@ vi.mock('./trpc', () => ({
           lastSyncAt: new Date().toISOString(),
           digestHistory: [],
           isModerator: false,
+          hasApiKey: true,
           username: 'test-user',
           subredditName: 'Algeria_213',
         }),

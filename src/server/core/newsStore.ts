@@ -20,6 +20,7 @@ const KEYS = {
   lastSyncAt: 'algeria213:lastSyncAt',
   digestHistory: 'algeria213:digestHistory',
   digestDatePrefix: 'algeria213:digestPosted:',
+  apiKey: 'algeria213:secret:newsdataApiKey',
 };
 
 const MAX_STORED_ARTICLES = 150;
@@ -170,15 +171,26 @@ const withTimeout = async <T>(
   }
 };
 
+export const saveNewsDataApiKey = async (apiKey: string): Promise<void> => {
+  await redis.set(KEYS.apiKey, apiKey.trim());
+};
+
+export const getEffectiveApiKey = async (): Promise<string> => {
+  const fromRedis = (await redis.get(KEYS.apiKey)) ?? '';
+  if (fromRedis.trim()) return fromRedis.trim();
+  const fromSettings = await settings
+    .get<string>('newsdataApiKey')
+    .catch(() => '');
+  return typeof fromSettings === 'string' ? fromSettings.trim() : '';
+};
+
 const fetchSourceArticles = async (
   source: NewsSource,
   nowIso: string,
   apiKey: string
 ): Promise<NewsArticle[]> => {
   if (!apiKey) {
-    throw new Error(
-      'Missing API key (run: npx devvit settings set newsdataApiKey)'
-    );
+    throw new Error('Missing NewsData.io API key (paste it in the Mod tab)');
   }
   const url = `${source.feedUrl}&apikey=${encodeURIComponent(apiKey)}`;
   const response = await withTimeout(
@@ -218,13 +230,12 @@ export const syncNewsFeeds = async (): Promise<{
   lastSyncAt: string;
 }> => {
   const nowIso = new Date().toISOString();
-  const [config, existingArticles, statuses, rawApiKey] = await Promise.all([
+  const [config, existingArticles, statuses, apiKey] = await Promise.all([
     getModConfig(),
     getStoredArticles(),
     getStoredStatuses(),
-    settings.get<string>('newsdataApiKey').catch(() => ''),
+    getEffectiveApiKey(),
   ]);
-  const apiKey = typeof rawApiKey === 'string' ? rawApiKey.trim() : '';
 
   const enabledSources = NEWS_SOURCES.filter(
     (source) => config.enabledSources[source.id]
@@ -328,15 +339,23 @@ export const checkIsCurrentUserModerator = async (): Promise<{
 export const getNewsHubState = async (
   ensurePopulated: boolean = true
 ): Promise<NewsHubState> => {
-  const [config, cachedArticles, statuses, lastSyncAt, digestHistory, auth] =
-    await Promise.all([
-      getModConfig(),
-      getStoredArticles(),
-      getStoredStatuses(),
-      redis.get(KEYS.lastSyncAt),
-      getDigestHistory(),
-      checkIsCurrentUserModerator(),
-    ]);
+  const [
+    config,
+    cachedArticles,
+    statuses,
+    lastSyncAt,
+    digestHistory,
+    auth,
+    apiKey,
+  ] = await Promise.all([
+    getModConfig(),
+    getStoredArticles(),
+    getStoredStatuses(),
+    redis.get(KEYS.lastSyncAt),
+    getDigestHistory(),
+    checkIsCurrentUserModerator(),
+    getEffectiveApiKey(),
+  ]);
 
   let articles = cachedArticles;
   let effectiveStatuses = statuses;
@@ -371,6 +390,7 @@ export const getNewsHubState = async (
     lastSyncAt: effectiveLastSyncAt,
     digestHistory,
     isModerator: auth.isModerator,
+    hasApiKey: apiKey.length > 0,
     username: auth.username,
     subredditName: context.subredditName || 'Algeria_213',
   };

@@ -9,6 +9,7 @@ import {
   getModConfig,
   getNewsHubState,
   saveModConfig,
+  saveNewsDataApiKey,
   syncNewsFeeds,
 } from './core/newsStore';
 
@@ -51,6 +52,13 @@ export const appRouter = t.router({
       await syncNewsFeeds();
       return await getNewsHubState(false);
     }),
+    setApiKey: moderatorProcedure
+      .input(z.object({ apiKey: z.string().trim().min(6).max(200) }))
+      .mutation(async ({ input }) => {
+        await saveNewsDataApiKey(input.apiKey);
+        await syncNewsFeeds();
+        return await getNewsHubState(false);
+      }),
     toggleSource: moderatorProcedure
       .input(
         z.object({

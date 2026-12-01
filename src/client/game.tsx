@@ -52,6 +52,7 @@ export const App = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const [newKeyword, setNewKeyword] = useState('');
+  const [apiKeyDraft, setApiKeyDraft] = useState('');
   const [digestEnabled, setDigestEnabled] = useState(false);
   const [digestMaxItems, setDigestMaxItems] = useState(8);
   const [digestIncludeArFr, setDigestIncludeArFr] = useState(true);
@@ -149,6 +150,23 @@ export const App = () => {
       showToast(`${sourceId} ${enabled ? 'enabled' : 'disabled'}`);
     } catch {
       showToast('Could not update source');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleSaveApiKey = async (e: FormEvent) => {
+    e.preventDefault();
+    const key = apiKeyDraft.trim();
+    if (key.length < 6 || busy) return;
+    setBusy(true);
+    try {
+      const updated = await trpc.mod.setApiKey.mutate({ apiKey: key });
+      syncFormWithHub(updated);
+      setApiKeyDraft('');
+      showToast('API key saved and feeds synced');
+    } catch {
+      showToast('Could not save API key');
     } finally {
       setBusy(false);
     }
@@ -332,6 +350,38 @@ export const App = () => {
           </div>
         ) : activeView === 'mod' && hub?.isModerator ? (
           <div className="space-y-6">
+            <section className="rounded border border-neutral-200 p-3.5 dark:border-neutral-800">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-bold">NewsData.io API Key</h2>
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400">
+                    {hub.hasApiKey
+                      ? 'Configured (stored server-side in Redis). Enter a new key below to replace it.'
+                      : 'Paste your NewsData.io API key to activate syncing.'}
+                  </p>
+                </div>
+              </div>
+              <form
+                onSubmit={(e) => void handleSaveApiKey(e)}
+                className="mt-2.5 flex gap-2"
+              >
+                <input
+                  type="password"
+                  value={apiKeyDraft}
+                  onChange={(e) => setApiKeyDraft(e.target.value)}
+                  placeholder="pub_..."
+                  className="flex-1 rounded border border-neutral-300 bg-neutral-50 px-3 py-1.5 text-xs focus:border-[#006233] focus:outline-none dark:border-neutral-700 dark:bg-neutral-900"
+                />
+                <button
+                  type="submit"
+                  disabled={busy || apiKeyDraft.trim().length < 6}
+                  className="cursor-pointer rounded bg-[#006233] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#004D28] disabled:opacity-50"
+                >
+                  Save Key
+                </button>
+              </form>
+            </section>
+
             <section>
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>

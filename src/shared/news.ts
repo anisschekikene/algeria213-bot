@@ -71,6 +71,7 @@ export type NewsHubState = {
   lastSyncAt: string | null;
   digestHistory: DigestHistoryEntry[];
   isModerator: boolean;
+  hasApiKey: boolean;
   username: string | null;
   subredditName: string;
 };
